@@ -1,5 +1,5 @@
 
-
+from pathlib import Path
 import sqlite3
 
 import bcrypt
@@ -86,6 +86,7 @@ def login_user(conn, username, password):
 
 def migrate_users_file(conn, path):
     """Copy the users from the Week 9 users.txt into the database. Returns how many were added."""
+    path = Path(path)
     if not path.exists():
         return 0
     added = 0
