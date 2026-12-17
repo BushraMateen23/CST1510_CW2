@@ -2,9 +2,5 @@ requests
 pandas
 bcrypt
 streamlit
-pytest
 openai
-grok
-genai
-ipykernel
-matplotlib
+pytest
