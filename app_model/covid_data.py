@@ -37,6 +37,21 @@ class CovidData:
         return self.df.groupby("continent")[["cases", "deaths"]].sum()
 
 
+    def continent_names(self):
+        """The continent names, in alphabetical order (rows with no continent are skipped)."""
+        return sorted(self.df["continent"].dropna().unique())
+
+    def filter_continent(self, continent):
+        """Keep only the rows from one continent. After this, every method answers for just those rows."""
+        self.df = self.df[self.df["continent"] == continent]
+
+    def top_by_rate(self, n=5):
+        """The n countries with the most cases per 100,000 people. Countries with population 0 are left out."""
+        df = self.df[self.df["population"] > 0].copy()          # dividing by 0 is not possible
+        df["cases_per_100k"] = (df["cases"] / df["population"] * 100000).round(1)
+        return df.sort_values("cases_per_100k", ascending=False).head(n)[["country", "cases_per_100k"]]
+
+
 if __name__ == "__main__":
     conn = connect_database()
     data = CovidData(conn)

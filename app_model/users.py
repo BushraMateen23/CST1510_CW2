@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import sqlite3
 
@@ -67,8 +66,14 @@ def register_user(conn, username, password):
     username = username.strip()
     if username == "":
         return False, "Username cannot be empty."
+    if len(username) < 3:
+        return False, "Username must be at least 3 characters."
     if len(password) < 8:
         return False, "Password must be at least 8 characters."
+    has_letter = any(ch.isalpha() for ch in password)      # is at least one character a letter?
+    has_number = any(ch.isdigit() for ch in password)      # is at least one character a digit?
+    if not (has_letter and has_number):
+        return False, "Password must contain at least one letter and one number."
     try:
         add_user(conn, username, generate_hash(password))
     except sqlite3.IntegrityError:          # the UNIQUE rule on username

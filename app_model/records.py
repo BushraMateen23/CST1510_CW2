@@ -1,4 +1,3 @@
-
 import pandas as pd
 
 TABLE = "records"
@@ -68,3 +67,19 @@ def delete_record(conn, row_id):
     cur.execute(f"DELETE FROM {TABLE} WHERE rowid = ?", (row_id,))
     conn.commit()
     return cur.rowcount
+
+
+def country_exists(conn, name):
+    """True if a country with this name is already in the table (capital letters do not matter)."""
+    cur = conn.cursor()
+    cur.execute(f"SELECT COUNT(*) FROM {TABLE} WHERE LOWER(country) = LOWER(?)", (name,))
+    return cur.fetchone()[0] > 0
+
+
+def check_new_row(country, cases, deaths):
+    """Check a new row before saving it. Returns a message if something is wrong, or None if it is fine."""
+    if country.strip() == "":
+        return "Country cannot be empty."
+    if deaths > cases:
+        return "Deaths cannot be more than cases."
+    return None

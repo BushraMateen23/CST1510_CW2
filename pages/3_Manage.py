@@ -1,8 +1,8 @@
-
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import add_record, delete_record, get_columns, update_record
+from app_model.records import (add_record, check_new_row, country_exists, delete_record,
+                               get_columns, update_record)
 from app_model.session import require_login
 
 st.set_page_config(page_title="Manage", layout="wide")
@@ -24,17 +24,23 @@ with st.form("add_form", clear_on_submit=True):
     population = st.number_input("Population", min_value=0, step=1)
     add_clicked = st.form_submit_button("Add")
 if add_clicked:
-    if country.strip() == "":
-        st.error("Country cannot be empty.")
+    problem = check_new_row(country, int(cases), int(deaths))
+    if problem is not None:
+        st.error(problem)
+    elif country_exists(conn, country.strip()):
+        st.error(f"{country.strip()} is already in the data. Use 'Change a value' instead.")
     else:
-        add_record(conn, {
-            "country": country.strip(),
-            "continent": continent.strip(),
-            "cases": int(cases),
-            "deaths": int(deaths),
-            "population": int(population),
-        })
-        st.success(f"Added {country.strip()}.")
+        try:
+            add_record(conn, {
+                "country": country.strip(),
+                "continent": continent.strip(),
+                "cases": int(cases),
+                "deaths": int(deaths),
+                "population": int(population),
+            })
+            st.success(f"Added {country.strip()}.")
+        except Exception as error:
+            st.error(f"Could not add the row: {error}")
 
 # ---- UPDATE -------------------------------------------------------------
 st.subheader("Change a value")
@@ -47,11 +53,14 @@ else:
 if st.button("Update"):
     if update_column in NUMBER_COLUMNS:
         new_value = int(new_value)
-    changed = update_record(conn, int(update_id), update_column, new_value)
-    if changed == 1:
-        st.success("Updated.")
-    else:
-        st.error("No row has that row_id.")
+    try:
+        changed = update_record(conn, int(update_id), update_column, new_value)
+        if changed == 1:
+            st.success("Updated.")
+        else:
+            st.error("No row has that row_id.")
+    except Exception as error:
+        st.error(f"Could not update the row: {error}")
 
 # ---- DELETE -------------------------------------------------------------
 st.subheader("Delete a row")
@@ -60,9 +69,13 @@ sure = st.checkbox("I am sure")
 if st.button("Delete"):
     if not sure:
         st.error("Tick 'I am sure' first.")
-    elif delete_record(conn, int(delete_id)) == 1:
-        st.success("Deleted.")
     else:
-        st.error("No row has that row_id.")
+        try:
+            if delete_record(conn, int(delete_id)) == 1:
+                st.success("Deleted.")
+            else:
+                st.error("No row has that row_id.")
+        except Exception as error:
+            st.error(f"Could not delete the row: {error}")
 
 conn.close()
