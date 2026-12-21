@@ -17,12 +17,20 @@ except Exception:          # the records table does not exist yet
     st.info("The database has no data yet. Run `python load_data.py` in the terminal first.")
     st.stop()
 
+# the continent names for the dropdown (taken from all the rows, before any search)
+continent_options = ["All continents"] + sorted(df["continent"].dropna().unique())
+
 # search
 left, right = st.columns([1, 2])
 search_column = left.selectbox("Search in column", get_columns(conn))
 search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
+
+# continent filter (after the search, so the two work together)
+continent = st.selectbox("Continent", continent_options)
+if continent != "All continents":
+    df = df[df["continent"] == continent]
 
 # sort
 sort_column = st.selectbox("Sort by", df.columns)

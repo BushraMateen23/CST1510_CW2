@@ -2,7 +2,7 @@ import streamlit as st
 
 from app_model.db import connect_database
 from app_model.records import (add_record, check_new_row, country_exists, delete_record,
-                               get_columns, update_record)
+                               get_columns, get_record, update_record)
 from app_model.session import require_login
 
 st.set_page_config(page_title="Manage", layout="wide")
@@ -65,6 +65,15 @@ if st.button("Update"):
 # ---- DELETE -------------------------------------------------------------
 st.subheader("Delete a row")
 delete_id = st.number_input("row_id to delete", min_value=1, step=1, key="delete_id")
+
+# show the row first, so the wrong row is not deleted by accident
+preview = get_record(conn, int(delete_id))
+if preview.empty:
+    st.warning("No row has that row_id.")
+else:
+    st.write("You are about to delete this row:")
+    st.dataframe(preview, hide_index=True)
+
 sure = st.checkbox("I am sure")
 if st.button("Delete"):
     if not sure:

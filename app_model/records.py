@@ -83,3 +83,9 @@ def check_new_row(country, cases, deaths):
     if deaths > cases:
         return "Deaths cannot be more than cases."
     return None
+
+
+def get_record(conn, row_id):
+    """One row as a small table. It is empty if no row has that row_id."""
+    sql = f"SELECT rowid AS row_id, * FROM {TABLE} WHERE rowid = ?"
+    return pd.read_sql(sql, conn, params=(row_id,))
