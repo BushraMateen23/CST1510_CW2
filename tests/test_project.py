@@ -1,7 +1,4 @@
-from unittest.mock import patch
-
 import pandas as pd
-import requests
 
 from app_model.covid_data import CovidData
 from app_model.db import connect_database
@@ -161,6 +158,5 @@ def test_tidy_data_drops_rows_with_a_missing_or_empty_continent():
     assert list(tidy_data(raw)["country"]) == ["Aland"]
 
 
-def test_get_data_returns_none_when_the_request_fails():
-    with patch("fetch_data.requests.get", side_effect=requests.RequestException("no internet")):
-        assert get_data("https://example.com", {}) is None              # handled, not a crash
+def test_get_data_returns_none_when_the_site_cannot_be_reached():
+    assert get_data("http://localhost:1/nothing-here", {}) is None      # handled, not a crash

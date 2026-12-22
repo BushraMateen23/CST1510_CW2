@@ -28,7 +28,7 @@ def make_table(data, records_key):
 def tidy_data(df):
     df = df.rename(columns=RENAME)
     df = df[KEEP]
-    df = df.replace("", pd.NA)          # the API sends "" for a missing continent; make it a real missing value
+    df = df[df["continent"] != ""]             # the API sends "" for a missing continent; make it a real missing value
     df = df.dropna(subset=MUST_HAVE)
     return df
  

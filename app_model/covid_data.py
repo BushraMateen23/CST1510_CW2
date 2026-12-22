@@ -1,3 +1,5 @@
+import pandas as pd
+
 from app_model.db import connect_database
 from app_model.records import get_all_records
 
@@ -30,7 +32,7 @@ class CovidData:
 
     def top_countries(self, n=5):
         """The n countries with the most cases."""
-        return self.df.nlargest(n, "cases")[["country", "cases", "deaths"]]
+        return self.df.sort_values("cases", ascending=False).head(n)[["country", "cases", "deaths"]]
 
     def by_continent(self):
         """Total cases and deaths for each continent (rows with no continent are skipped)."""
@@ -47,9 +49,10 @@ class CovidData:
 
     def top_by_rate(self, n=5):
         """The n countries with the most cases per 100,000 people. Countries with population 0 are left out."""
-        df = self.df[self.df["population"] > 0].copy()          # dividing by 0 is not possible
-        df["cases_per_100k"] = (df["cases"] / df["population"] * 100000).round(1)
-        return df.sort_values("cases_per_100k", ascending=False).head(n)[["country", "cases_per_100k"]]
+        df = self.df[self.df["population"] > 0]                  # dividing by 0 is not possible
+        rate = (df["cases"] / df["population"] * 100000).round(1)
+        table = pd.DataFrame({"country": df["country"], "cases_per_100k": rate})
+        return table.sort_values("cases_per_100k", ascending=False).head(n)
 
 
 if __name__ == "__main__":

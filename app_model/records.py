@@ -72,7 +72,7 @@ def delete_record(conn, row_id):
 def country_exists(conn, name):
     """True if a country with this name is already in the table (capital letters do not matter)."""
     cur = conn.cursor()
-    cur.execute(f"SELECT COUNT(*) FROM {TABLE} WHERE LOWER(country) = LOWER(?)", (name,))
+    cur.execute(f"SELECT COUNT(*) FROM {TABLE} WHERE country = ? COLLATE NOCASE", (name,))
     return cur.fetchone()[0] > 0
 
 
