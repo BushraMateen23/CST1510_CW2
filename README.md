@@ -3,7 +3,7 @@
 A web app for exploring COVID-19 data for every country. You register, log in, then search the data, see charts, and add, change or delete rows. Made for CST1510 (Coursework 2).
  
 **Live app:** https://cst1510cw2-covid.streamlit.app/
-(Free apps go to sleep when nobody uses them. If you see a "get this app back up" button, click it and wait a minute.)
+(If you see a "get this app back up" button, click it and wait a minute.)
  
 > Accounts on the live app can reset when it restarts. If your login stops working, just register again.
  
